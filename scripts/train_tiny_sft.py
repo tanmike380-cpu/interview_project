@@ -10,7 +10,7 @@ def load_training_examples():
     try:
         return load_candidate_sft_dataset()
     except NotImplementedError:
-        print("Candidate dataset loader is empty. Falling back to toy dataset.")
+        print("No project dataset is connected. Falling back to toy request examples.")
         return load_toy_sft_dataset()
 
 
@@ -22,7 +22,7 @@ def main() -> None:
     print("labels:", ", ".join(result.labels))
     print(f"validation_accuracy: {result.accuracy:.3f}")
     print(result.report_text)
-    print("sample_prediction:", model.predict(["inspect batch feature statistics"])[0])
+    print("sample_prediction:", model.predict(["把教材做成员工培训问答"])[0])
 
 
 if __name__ == "__main__":

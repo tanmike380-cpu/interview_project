@@ -9,14 +9,14 @@ class TestLangGraphAgent(unittest.TestCase):
 
         result = app.invoke(
             {
-                "question": "Inspect a quality batch and cite the source.",
+                "question": "我想用 AI 培训员工，我手上有教材。",
                 "intent": "",
                 "answer": "",
                 "trace": [],
             }
         )
 
-        self.assertIn("Sources:", result["answer"])
+        self.assertIn("资料来源：", result["answer"])
         self.assertIn("reflection=has_source", result["trace"])
 
 

@@ -15,12 +15,14 @@ class AgentState(TypedDict):
 
 
 def classify_intent(state: AgentState) -> AgentState:
-    """Classify the question with a simple rule placeholder."""
+    """Classify the customer request with a simple rule placeholder."""
     question = state["question"].lower()
-    if any(word in question for word in ["quality", "batch", "statistics", "inspect"]):
-        intent = "quality_analysis"
-    elif any(word in question for word in ["rag", "source", "retrieve", "grounding"]):
-        intent = "rag"
+    if any(word in question for word in ["物流", "提单", "发货", "收货", "checklist"]):
+        intent = "logistics_checklist"
+    elif any(word in question for word in ["管", "图纸", "bom", "编号", "标签"]):
+        intent = "pipe_labeling"
+    elif any(word in question for word in ["培训", "员工", "教材", "出题", "学习"]):
+        intent = "employee_training"
     else:
         intent = "fallback"
 
@@ -45,9 +47,10 @@ def run_industry_agent(state: AgentState) -> AgentState:
 def reflect_answer(state: AgentState) -> AgentState:
     """Add a minimal reflection marker.
 
-    TODO: candidate can replace this with an LLM-based faithfulness check.
+    This only checks whether the draft carries sources. Real projects should
+    add evidence checking, missing-field checks, and human-review routing.
     """
-    has_source = "Sources:" in state["answer"]
+    has_source = "资料来源：" in state["answer"]
     reflection = "reflection=has_source" if has_source else "reflection=missing_source"
     return {
         **state,
@@ -74,7 +77,7 @@ def main() -> None:
     app = build_langgraph_agent()
     result = app.invoke(
         {
-            "question": "Inspect a quality batch and cite the source.",
+            "question": "我有一张物流单，想转成中文 checklist，方便同事核对。",
             "intent": "",
             "answer": "",
             "trace": [],

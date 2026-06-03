@@ -10,26 +10,26 @@ class EvalCase:
 
     question: str
     expected_source_id: str
-    should_call_quality_tool: bool
+    expected_request_type: str
 
 
 def load_eval_cases() -> list[EvalCase]:
     """Load a tiny hand-written evaluation set."""
     return [
         EvalCase(
-            question="How do we evaluate hallucination and source grounding in RAG?",
-            expected_source_id="rag_eval_001",
-            should_call_quality_tool=False,
+            question="我现在有个物流单，想转成中文 checklist",
+            expected_source_id="logistics_001",
+            expected_request_type="logistics_checklist",
         ),
         EvalCase(
-            question="Inspect a quality batch using alcohol statistics",
-            expected_source_id="mfg_quality_001",
-            should_call_quality_tool=True,
+            question="这些管子能不能按照图纸给每根管子标上编号",
+            expected_source_id="pipe_001",
+            expected_request_type="pipe_labeling",
         ),
         EvalCase(
-            question="When should a cockpit agent ask for confirmation before tool use?",
-            expected_source_id="auto_agent_001",
-            should_call_quality_tool=False,
+            question="我有教材，想用 AI 培训员工并检查学习效果",
+            expected_source_id="training_001",
+            expected_request_type="employee_training",
         ),
     ]
 
@@ -40,20 +40,20 @@ def calculate_eval_metrics() -> dict[str, float]:
     eval_cases = load_eval_cases()
 
     retrieval_hits = 0
-    routing_hits = 0
+    classification_hits = 0
     for eval_case in eval_cases:
         search_result_list = search_chunks(agent.retrieval_index, eval_case.question, top_k=1)
         if search_result_list[0].source_id == eval_case.expected_source_id:
             retrieval_hits += 1
 
-        did_call_quality_tool = agent._should_call_quality_tool(eval_case.question)
-        if did_call_quality_tool == eval_case.should_call_quality_tool:
-            routing_hits += 1
+        request_type = agent.classify_request_type(eval_case.question)
+        if request_type == eval_case.expected_request_type:
+            classification_hits += 1
 
     total_count = len(eval_cases)
     return {
         "retrieval_hit_rate": retrieval_hits / total_count,
-        "tool_routing_accuracy": routing_hits / total_count,
+        "request_type_accuracy": classification_hits / total_count,
         "case_count": float(total_count),
     }
 

@@ -9,7 +9,7 @@ class TestTinySftTrainer(unittest.TestCase):
         _, result = train_tiny_sft_model(load_toy_sft_dataset())
 
         self.assertGreaterEqual(result.accuracy, 0.0)
-        self.assertIn("rag", result.labels)
+        self.assertIn("employee_training", result.labels)
 
 
 if __name__ == "__main__":

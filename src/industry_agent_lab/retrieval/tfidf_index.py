@@ -16,7 +16,7 @@ class SearchResult:
 
 @dataclass
 class TfidfIndex:
-    """Simple TF-IDF index for local RAG experiments."""
+    """Simple TF-IDF index for local customer discovery notes."""
 
     vectorizer: TfidfVectorizer
     chunk_list: list[dict[str, str]]
@@ -35,7 +35,7 @@ def build_tfidf_index(chunk_list: list[dict[str, str]]) -> TfidfIndex:
     if not chunk_list:
         raise ValueError("chunk_list must not be empty")
 
-    vectorizer = TfidfVectorizer(stop_words="english")
+    vectorizer = TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))
     chunk_matrix = vectorizer.fit_transform([chunk["text"] for chunk in chunk_list])
     return TfidfIndex(
         vectorizer=vectorizer,

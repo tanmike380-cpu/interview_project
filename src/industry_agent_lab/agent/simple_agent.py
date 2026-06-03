@@ -1,18 +1,12 @@
 from dataclasses import dataclass
 
 from industry_agent_lab.data.domain_notes import load_domain_notes
-from industry_agent_lab.data.quality_dataset import load_quality_dataset
 from industry_agent_lab.retrieval.chunk_text import split_domain_notes
 from industry_agent_lab.retrieval.tfidf_index import (
     SearchResult,
     TfidfIndex,
     build_tfidf_index,
     search_chunks,
-)
-from industry_agent_lab.tools.quality_statistics import (
-    FeatureSummary,
-    detect_requested_features,
-    summarize_features,
 )
 
 
@@ -26,18 +20,16 @@ class AgentAnswer:
 
 @dataclass
 class SimpleIndustryAgent:
-    """Half-built agent that combines retrieval with one analysis tool."""
+    """Half-built agent that turns customer requests into delivery drafts."""
 
     retrieval_index: TfidfIndex
-    quality_feature_names: list[str]
-    quality_values: object
     source_top_k: int = 3
 
     def answer_question(self, question: str) -> AgentAnswer:
-        """Answer a user question with retrieval and optional tool output.
+        """Draft a response for a raw customer request.
 
         Args:
-            question: user input
+            question: raw customer request
 
         Returns:
             answer text and execution trace
@@ -47,24 +39,22 @@ class SimpleIndustryAgent:
 
         search_result_list = search_chunks(self.retrieval_index, question, self.source_top_k)
         trace = [self._format_retrieval_trace(search_result_list)]
+        request_type = self.classify_request_type(question)
+        trace.append(f"classified request_type={request_type}")
 
-        feature_summary_list: list[FeatureSummary] = []
-        if self._should_call_quality_tool(question):
-            quality_dataset = load_quality_dataset()
-            requested_features = detect_requested_features(question, quality_dataset.feature_names)
-            feature_summary_list = summarize_features(quality_dataset, requested_features)
-            trace.append(f"called quality_statistics with features={requested_features}")
-        else:
-            trace.append("skipped quality_statistics")
-
-        response_text = self._compose_response(search_result_list, feature_summary_list)
+        response_text = self._compose_response(question, request_type, search_result_list)
         return AgentAnswer(response_text=response_text, trace=trace)
 
-    def _should_call_quality_tool(self, question: str) -> bool:
-        """Decide whether the quality statistics tool is needed."""
-        trigger_words = ["quality", "batch", "feature", "statistics", "inspect", "outlier"]
+    def classify_request_type(self, question: str) -> str:
+        """Classify the customer request into a broad project type."""
         normalized_question = question.lower()
-        return any(trigger_word in normalized_question for trigger_word in trigger_words)
+        if any(word in normalized_question for word in ["物流", "提单", "发货", "收货", "checklist"]):
+            return "logistics_checklist"
+        if any(word in normalized_question for word in ["管", "图纸", "bom", "编号", "标签"]):
+            return "pipe_labeling"
+        if any(word in normalized_question for word in ["培训", "员工", "教材", "出题", "学习"]):
+            return "employee_training"
+        return "unknown"
 
     def _format_retrieval_trace(self, search_result_list: list[SearchResult]) -> str:
         """Format retrieved source ids for trace output."""
@@ -73,47 +63,55 @@ class SimpleIndustryAgent:
 
     def _compose_response(
         self,
+        question: str,
+        request_type: str,
         search_result_list: list[SearchResult],
-        feature_summary_list: list[FeatureSummary],
     ) -> str:
-        """Compose a concise grounded response from retrieved and tool outputs."""
+        """Compose a rough delivery draft from retrieved materials."""
         source_ids = ", ".join(result.source_id for result in search_result_list)
         top_result = search_result_list[0]
+        delivery_hint_map = {
+            "logistics_checklist": (
+                "建议先抽取物流单字段，再生成中文核对清单，并把缺失字段单独列出。"
+                "最小版本可以从纯文本或 CSV 开始，后续再接 OCR/PDF 解析。"
+            ),
+            "pipe_labeling": (
+                "建议先定义图纸、BOM、现场照片三类输入，再输出编号匹配表和低置信度复核项。"
+                "最小版本可以只处理结构化 BOM，后续再接图纸识别。"
+            ),
+            "employee_training": (
+                "建议先把教材切分成知识片段，支持问答、出题和错题反馈。"
+                "最小版本可以先做文本教材 RAG，后续补学习记录和评测。"
+            ),
+            "unknown": (
+                "当前需求类型不够明确，建议先追问输入材料、目标输出、验收标准和人工复核方式。"
+            ),
+        }
 
         response_parts = [
-            "POC answer:",
-            (
-                "Use a retrieval-first workflow: decompose the request, retrieve "
-                f"domain guidance, then cite sources. Most relevant note: {top_result.title}."
-            ),
+            "客户需求初步理解：",
+            f"- 原始需求：{question}",
+            f"- 初步类型：{request_type}",
+            f"- 参考资料：{top_result.title}",
+            "",
+            "可交付的最小版本：",
+            f"- {delivery_hint_map[request_type]}",
+            "- 输出需要带来源、待确认项和人工复核入口。",
+            "",
+            "建议补充确认：",
+            "- 输入材料格式是什么？图片、PDF、Excel、文本还是混合？",
+            "- 输出给谁使用？业务人员、现场工人、培训管理员还是员工本人？",
+            "- 错误成本在哪里？漏字段、错编号、答错教材内容分别如何处理？",
         ]
 
-        if feature_summary_list:
-            response_parts.append("Quality tool summary:")
-            for summary in feature_summary_list:
-                response_parts.append(
-                    (
-                        f"- {summary.feature_name}: mean={summary.mean_value:.2f}, "
-                        f"std={summary.std_value:.2f}, min={summary.min_value:.2f}, "
-                        f"max={summary.max_value:.2f}"
-                    )
-                )
-
-        response_parts.append(f"Sources: {source_ids}")
-        response_parts.append(
-            "TODO: replace this template composer with an LLM and add faithfulness scoring."
-        )
+        response_parts.append("")
+        response_parts.append(f"资料来源：{source_ids}")
         return "\n".join(response_parts)
 
 
 def build_default_agent() -> SimpleIndustryAgent:
-    """Build the default local agent with embedded docs and sklearn data."""
+    """Build the default local agent with embedded customer discovery notes."""
     notes = load_domain_notes()
     chunk_list = split_domain_notes(notes)
     retrieval_index = build_tfidf_index(chunk_list)
-    quality_dataset = load_quality_dataset()
-    return SimpleIndustryAgent(
-        retrieval_index=retrieval_index,
-        quality_feature_names=quality_dataset.feature_names,
-        quality_values=quality_dataset.values,
-    )
+    return SimpleIndustryAgent(retrieval_index=retrieval_index)

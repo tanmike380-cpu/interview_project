@@ -22,7 +22,7 @@ def build_tiny_sft_model() -> Pipeline:
     """Build the lightest runnable intent SFT baseline."""
     return Pipeline(
         steps=[
-            ("vectorizer", TfidfVectorizer(ngram_range=(1, 2), lowercase=True)),
+            ("vectorizer", TfidfVectorizer(analyzer="char_wb", ngram_range=(2, 4))),
             (
                 "classifier",
                 LogisticRegression(max_iter=200, class_weight="balanced"),

@@ -10,31 +10,32 @@ class SftExample:
 
 
 def load_candidate_sft_dataset() -> list[SftExample]:
-    """Load the candidate-provided SFT dataset.
+    """Load project-specific request examples.
 
-    TODO: candidate task.
-    Replace this placeholder with JSON/CSV/package-data loading logic.
+    This is intentionally empty. Real customer projects may provide examples
+    from chat logs, tickets, spreadsheets, images, PDFs, or training materials.
 
     Expected output:
         list[SftExample], where each item has text and label.
     """
     raise NotImplementedError(
-        "Please implement dataset loading from local JSON/CSV or package data."
+        "No project dataset has been connected yet."
     )
 
 
 def load_toy_sft_dataset() -> list[SftExample]:
-    """Load a tiny built-in dataset so the training pipeline can run."""
+    """Load a tiny built-in request classification dataset."""
     return [
-        SftExample("How do we evaluate RAG hallucination and source grounding?", "rag"),
-        SftExample("Retrieve documents about answer citation and grounding.", "rag"),
-        SftExample("Search the knowledge base for cockpit workflow guidance.", "rag"),
-        SftExample("Call a tool to inspect alcohol statistics for this batch.", "tool_call"),
-        SftExample("Use quality statistics to summarize sensor features.", "tool_call"),
-        SftExample("Compare batch measurements with historical distribution.", "quality_analysis"),
-        SftExample("Find outliers in manufacturing quality signals.", "quality_analysis"),
-        SftExample("Analyze mean and standard deviation of color intensity.", "quality_analysis"),
-        SftExample("Tell me a joke unrelated to the project.", "fallback"),
-        SftExample("What is the weather today?", "fallback"),
-        SftExample("Open a random website for me.", "fallback"),
+        SftExample("我有一张物流单，帮我转成中文 checklist", "logistics_checklist"),
+        SftExample("把提单里的收货人、件数、重量整理成核对清单", "logistics_checklist"),
+        SftExample("发货通知里面缺哪些信息，帮我列一个中文检查表", "logistics_checklist"),
+        SftExample("这些管子能不能按图纸标上编号", "pipe_labeling"),
+        SftExample("根据 BOM 和安装图给管件匹配编号", "pipe_labeling"),
+        SftExample("图纸里每根管对应哪个标签，帮我找出来", "pipe_labeling"),
+        SftExample("我有员工培训教材，想做一个 AI 问答工具", "employee_training"),
+        SftExample("把安全手册变成员工练习题和学习反馈", "employee_training"),
+        SftExample("教材能不能自动出题并检查学习效果", "employee_training"),
+        SftExample("今天上海天气怎么样", "fallback"),
+        SftExample("帮我写一首诗", "fallback"),
+        SftExample("打开一个无关的网站", "fallback"),
     ]
