@@ -1,0 +1,5 @@
+pipe_id,pipe_type,diameter_mm,length_mm,material,connection,expected_mark
+P-001,bent_pipe,180,2400,carbon_steel,flange,WFA28-02
+P-002,straight_pipe,120,1800,carbon_steel,weld,PBE43-C1
+P-003,coupler_pipe,160,1300,carbon_steel,thread,PBE43-04
+P-004,short_pipe,90,650,carbon_steel,weld,UNREADABLE

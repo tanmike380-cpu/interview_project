@@ -1,0 +1,27 @@
+{
+  "image_file": "pipe_photo.jpg",
+  "source": "customer uploaded pipe yard photo",
+  "observations": [
+    {
+      "region_id": "right_vertical_pipe",
+      "visible_text": "PBE43C1 WFA28-02",
+      "shape": "straight_pipe",
+      "confidence": 0.62,
+      "review_reason": "handwritten text is rotated and partially occluded"
+    },
+    {
+      "region_id": "center_bent_pipe",
+      "visible_text": "PBE43-04",
+      "shape": "bent_pipe",
+      "confidence": 0.58,
+      "review_reason": "pipe overlaps with another curved pipe"
+    },
+    {
+      "region_id": "left_short_pipes",
+      "visible_text": "",
+      "shape": "short_pipe",
+      "confidence": 0.31,
+      "review_reason": "open pipe ends are visible but markings are unclear"
+    }
+  ]
+}

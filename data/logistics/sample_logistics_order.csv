@@ -1,0 +1,10 @@
+field_name,field_value,required,remark
+shipper,Shanghai Huayang Equipment Co.,yes,
+consignee,PT Nusantara Plant Services,yes,
+destination_port,Jakarta Port,yes,
+package_count,18 crates,yes,
+gross_weight_kg,12640,yes,
+cargo_description,steel pipe fittings and maintenance tools,yes,
+pickup_date,2026-06-08,yes,
+dangerous_goods,,yes,missing confirmation from customer
+attached_documents,packing list; commercial invoice,no,bill of lading not uploaded

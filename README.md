@@ -28,6 +28,7 @@
 
 - 一个简单的客户需求识别器；
 - 一些模拟项目资料，用于检索；
+- `data/` 目录里的三类客户材料样例；
 - 一个最轻量的训练脚本，用 TF-IDF + 线性分类器模拟 SFT；
 - 一个 LangGraph 工作流骨架；
 - 少量测试，保证主流程能跑。
@@ -52,6 +53,12 @@ PYTHONPATH=src python3 demo.py
 PYTHONPATH=src python3 scripts/train_tiny_sft.py
 ```
 
+查看样例数据是否能加载：
+
+```bash
+PYTHONPATH=src python3 scripts/inspect_data_assets.py
+```
+
 运行 LangGraph demo：
 
 ```bash
@@ -72,6 +79,8 @@ PYTHONPATH=src python3 -m unittest discover -s tests
 - 物流单：从图片、PDF、Excel 或文本中抽取字段，输出中文 checklist，并标注缺失项；
 - 管子编号：解析图纸、识别管件、匹配编号规则，输出标注结果和人工复核清单；
 - 员工培训：解析教材，生成知识库问答、练习题、学习反馈和培训记录。
+
+说明：`sklearn` 自带数据没有真实 PDF。当前仓库先用 CSV、TXT、JSON 代表客户材料；如果要做 PDF/OCR，可以在 `data/logistics/` 或 `data/employee_training/` 下继续补文件。
 
 我们不要求你一次做完。重点是：先把客户话里的输入、输出、约束、风险和评测指标说清楚，再做一个能运行的小闭环。
 

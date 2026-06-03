@@ -1,0 +1,33 @@
+text,label
+我有一张物流单，帮我转成中文 checklist,logistics_checklist
+把提单里的收货人、件数、重量整理成核对清单,logistics_checklist
+发货通知里面缺哪些信息，帮我列一个中文检查表,logistics_checklist
+物流单里目的港和危险品信息要单独提醒,logistics_checklist
+客户发来装箱单，希望变成中文待办清单,logistics_checklist
+帮我把运输文件整理成给操作同事看的核对表,logistics_checklist
+这票货缺提单和危险品确认，帮我汇总,logistics_checklist
+请检查发货资料里哪些字段还没填完整,logistics_checklist
+这些管子能不能按图纸标上编号,pipe_labeling
+根据 BOM 和安装图给管件匹配编号,pipe_labeling
+图纸里每根管对应哪个标签，帮我找出来,pipe_labeling
+现场照片里有弯管和直管，想自动标号,pipe_labeling
+帮我识别照片里的管件文字并匹配 BOM,pipe_labeling
+管子上手写编号不清楚，需要标出待复核项,pipe_labeling
+按照安装图把弯管和直管分别编号,pipe_labeling
+现场管件太多，想先自动生成编号候选,pipe_labeling
+我有员工培训教材，想做一个 AI 问答工具,employee_training
+把安全手册变成员工练习题和学习反馈,employee_training
+教材能不能自动出题并检查学习效果,employee_training
+员工学完后希望系统能判断薄弱章节,employee_training
+把设备维护手册做成培训问答机器人,employee_training
+员工读完教材后系统自动生成小测验,employee_training
+根据教材内容回答员工问题并引用章节,employee_training
+培训管理员想看到员工错题和掌握情况,employee_training
+今天上海天气怎么样,fallback
+帮我写一首诗,fallback
+打开一个无关的网站,fallback
+这和项目没关系，随便聊聊,fallback
+给我推荐一家餐厅,fallback
+帮我翻译一段无关新闻,fallback
+现在几点了,fallback
+讲一个冷笑话,fallback

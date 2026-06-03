@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 
+from industry_agent_lab.data.customer_assets import find_project_root, load_csv_rows
+
 
 @dataclass(frozen=True)
 class SftExample:
@@ -10,17 +12,18 @@ class SftExample:
 
 
 def load_candidate_sft_dataset() -> list[SftExample]:
-    """Load project-specific request examples.
-
-    This is intentionally empty. Real customer projects may provide examples
-    from chat logs, tickets, spreadsheets, images, PDFs, or training materials.
+    """Load project-specific request examples from the data folder.
 
     Expected output:
         list[SftExample], where each item has text and label.
     """
-    raise NotImplementedError(
-        "No project dataset has been connected yet."
-    )
+    data_path = find_project_root() / "data" / "customer_requests.csv"
+    row_list = load_csv_rows(data_path)
+    return [
+        SftExample(text=row["text"], label=row["label"])
+        for row in row_list
+        if row.get("text") and row.get("label")
+    ]
 
 
 def load_toy_sft_dataset() -> list[SftExample]:
